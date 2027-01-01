@@ -1,4 +1,4 @@
-# Auditor Period Access (Odoo 19)
+# Auditor Period Access (Odoo 20)
 
 Read-only access to one accounting period for an auditor, and nothing else. LGPL-3.
 
@@ -10,4 +10,4 @@ The lock lives in `models/access_control.py` (models, rows, reports, menus) and 
 
 Run the tests: `odoo -d test -i auditor_period_access --test-tags /auditor_period_access --stop-after-init`
 
-Tested on Odoo 19 Community. Not yet tested on Enterprise.
+Tested on Odoo 20 Community. Not yet tested on Enterprise.

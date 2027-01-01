@@ -6,21 +6,4 @@
         <field name="implied_ids" eval="[(4, ref('base.group_user')), (4, ref('base.group_allow_export'))]"/>
     </record>
 
-    <record id="rule_access_own" model="ir.rule">
-        <field name="name">Auditor Access: own record</field>
-        <field name="model_id" ref="model_auditor_access"/>
-        <field name="domain_force">[('user_id', '=', user.id)]</field>
-        <field name="groups" eval="[(4, ref('group_auditor'))]"/>
-    </record>
-    <record id="rule_access_manager" model="ir.rule">
-        <field name="name">Auditor Access: administrators</field>
-        <field name="model_id" ref="model_auditor_access"/>
-        <field name="domain_force">[(1, '=', 1)]</field>
-        <field name="groups" eval="[(4, ref('base.group_erp_manager'))]"/>
-    </record>
-    <record id="rule_balance_own" model="ir.rule">
-        <field name="name">Auditor Balance: own rows</field>
-        <field name="model_id" ref="model_auditor_balance"/>
-        <field name="domain_force">[('create_uid', '=', user.id)]</field>
-    </record>
 </odoo>

@@ -1,6 +1,6 @@
 # Odoo apps
 
-Free apps for Odoo 19 by Asadullah Maliyawala.
+Free apps for Odoo 20 by Asadullah Maliyawala.
 
 | App | What it does |
 |---|---|

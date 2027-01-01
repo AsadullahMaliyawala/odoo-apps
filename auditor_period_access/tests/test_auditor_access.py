@@ -22,7 +22,7 @@ class TestAuditorAccess(AuditorCommon):
         return self.Move.search([("id", "in", self.all_invoices.ids)])
 
     def assertDenied(self, func):
-        with mute_logger("odoo.addons.base.models.ir_rule", "odoo.addons.base.models.ir_model", "odoo.models"), \
+        with mute_logger("odoo.addons.base.models.ir_access", "odoo.models"), \
                 self.assertRaises(AccessError):
             func()
 
@@ -49,7 +49,7 @@ class TestAuditorAccess(AuditorCommon):
         """Normal date rules fail here, because Odoo joins group rules with OR."""
         for group in ("account.group_account_manager", "account.group_account_user"):
             self.auditor.group_ids += self.env.ref(group)
-        self.env.registry.clear_cache()
+        self.env.transaction.invalidate_ormcache()
         self.test_period_edges()
         self.assertDenied(lambda: self.Move.browse(self.inv_first.id).write({"ref": "x"}))
         self.assertDenied(lambda: self.env["account.payment"].with_user(self.auditor).search([]))
@@ -166,7 +166,7 @@ class TestAuditorAccess(AuditorCommon):
         self.assertFalse(Att.search([("id", "=", contract.id)]))
         self.assertDenied(lambda: Att.browse(contract.id).read(["raw"]))
         # Images of contacts still load
-        partner.image_1920 = b"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+        partner.image_1920 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
         self.assertTrue(partner.with_user(self.auditor).read(["image_128"])[0]["image_128"])
 
     def test_reports_and_writes(self):

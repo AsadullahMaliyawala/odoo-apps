@@ -1,0 +1,9 @@
+id,name,model_id,group_id/id,operation,domain
+access_manager,Auditor Access: administrators,auditor.access,base.group_erp_manager,crud,
+access_auditor,Auditor Access: own record,auditor.access,group_auditor,r,"[('user_id', '=', user.id)]"
+access_balance,Auditor Balance: own rows,auditor.balance,group_auditor,r,"[('create_uid', '=', user.id)]"
+access_move,Journal entries for auditors,account.move,group_auditor,r,
+access_line,Journal items for auditors,account.move.line,group_auditor,r,
+access_account,Accounts for auditors,account.account,group_auditor,r,
+access_journal,Journals for auditors,account.journal,group_auditor,r,
+access_tax,Taxes for auditors,account.tax,group_auditor,r,

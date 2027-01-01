@@ -68,7 +68,7 @@
                                     <field name="name"/>
                                     <field name="mimetype" optional="hide"/>
                                     <field name="create_date"/>
-                                    <field name="datas" string="File" filename="name"/>
+                                    <field name="raw" string="File" widget="binary" filename="name"/>
                                 </list>
                             </field>
                         </page>

@@ -70,7 +70,7 @@ class Base(models.AbstractModel):
                 field = model._fields.get(name)
                 if field is None:
                     break
-                model._check_field_access(field, "read")
+                model.check_field_access(field, "read")
                 if not field.relational:
                     break
                 model = self.env[field.comodel_name]

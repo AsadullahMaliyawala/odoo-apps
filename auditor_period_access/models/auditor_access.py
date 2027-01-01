@@ -1,7 +1,7 @@
 from collections import namedtuple
 from datetime import timedelta
 
-from odoo import _, api, fields, models, tools
+from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
 Scope = namedtuple("Scope", "date_from date_to valid_until company_ids unposted opening")
@@ -78,7 +78,7 @@ class AuditorAccess(models.Model):
     # -- who is an auditor, and what may they see ---------------------------
 
     @api.model
-    @tools.ormcache("self.env.uid")
+    @api.ormcache("self.env.uid")
     def _get_scope(self):
         """None: not an auditor. False: auditor whose access was revoked.
         Otherwise the Scope. Expiry is checked by the caller, as it changes
@@ -116,7 +116,8 @@ class AuditorAccess(models.Model):
 
     def _clear_scope_cache(self):
         self.env.flush_all()
-        self.env.registry.clear_cache()
+        self.env.transaction.invalidate_access_cache()
+        self.env.transaction.invalidate_ormcache()
 
     @api.model_create_multi
     def create(self, vals_list):

@@ -4,7 +4,7 @@ Odoo joins group rules with OR, so a date rule on a group stops working as soon
 as the user gets another accounting group. The limits below are therefore added
 on top of all groups, and everything that is not listed is refused.
 """
-from odoo import _, api, models, tools
+from odoo import _, api, models
 from odoo.exceptions import AccessError
 from odoo.fields import Domain
 
@@ -15,7 +15,7 @@ READ_MODELS = frozenset({
     "auditor.access", "auditor.balance",
     "res.users", "res.partner", "res.company", "res.currency", "res.currency.rate", "res.country", "res.country.state",
     "res.country.group", "res.lang", "res.groups", "res.groups.privilege", "res.partner.category",
-    "decimal.precision",
+    "decimal.precision", "res.session",
 })
 # Needed for the web client itself: login, menus, search filters, exports, chat
 READ_PREFIXES = ("ir.", "bus.", "mail.", "discuss.", "web", "res.users.", "res.device", "calendar.")
@@ -25,61 +25,55 @@ WRITE_PREFIXES = ("bus.", "mail.", "discuss.", "web", "res.users.", "calendar.")
 NO_REPORTS = "Printing is not available to auditors. Use the attached documents or export the list."
 
 
-class IrModelAccess(models.Model):
-    _inherit = "ir.model.access"
+class Base(models.AbstractModel):
+    _inherit = "base"
 
     @api.model
-    def _get_allowed_models(self, mode="read"):
-        if self.env["auditor.access"]._is_auditor():
-            return self._get_auditor_models(mode)
-        return super()._get_allowed_models(mode)
-
-    @api.model
-    @tools.ormcache("self.env.uid", "mode")
-    def _get_auditor_models(self, mode):
-        names, prefixes = (
-            (READ_MODELS, READ_PREFIXES) if mode == "read" else (WRITE_MODELS, WRITE_PREFIXES))
-        return frozenset(
-            model for model in super()._get_allowed_models(mode)
-            if model in names or model.startswith(prefixes)
-        )
-
-
-class IrRule(models.Model):
-    _inherit = "ir.rule"
-
-    def _compute_domain(self, model_name, mode="read"):
-        domain = super()._compute_domain(model_name, mode)
+    def _access_domain(self, operation):
+        """Odoo's single source for what a user may do, on models and records."""
+        domain = super()._access_domain(operation)
         Access = self.env["auditor.access"]
-        if model_name not in (
-            "account.move", "account.move.line", "mail.message", "mail.activity", "ir.attachment",
-        ) or not Access._is_auditor():
+        if domain.is_false() or not Access._is_auditor():
             return domain
+        name = self._name
+        names, prefixes = (
+            (READ_MODELS, READ_PREFIXES) if operation == "read" else (WRITE_MODELS, WRITE_PREFIXES))
+        if name not in names and not name.startswith(prefixes):
+            return Domain.FALSE
+        limit = self._auditor_limit(Access)
+        return (domain & limit).optimize(self) if limit is not None else domain
+
+    @api.model
+    def _auditor_limit(self, Access):
+        name = self._name
         # Notes and activities on entries tell what happened after the period,
         # and those on contacts are internal. Only the chat stays open.
-        if model_name == "mail.message":
-            return domain & Domain("model", "in", [False, "discuss.channel"])
-        if model_name == "mail.activity":
-            return domain & Domain("res_model", "=", False)
-        if model_name == "ir.attachment":
+        if name == "mail.message":
+            return Domain("model", "in", [False, "discuss.channel"])
+        if name == "mail.activity":
+            return Domain("res_model", "=", False)
+        if name == "ir.attachment":
             # Documents of entries (checked against the period by Odoo itself),
             # chat files, and technical files such as images and assets
-            return domain & (
+            return (
                 Domain("res_model", "in", [False, "account.move", "discuss.channel", "mail.compose.message"])
                 | Domain("res_model", "=like", "ir.%")
                 | Domain("res_field", "!=", False)
             )
+        if name not in ("account.move", "account.move.line"):
+            return None
         scope = Access._get_valid_scope()
         if not scope:
-            return Domain.FALSE
+            # An empty list instead of an error when the access has ended
+            return Domain("id", "=", 0)
         limit = (
             Domain("date", ">=", scope.date_from)
             & Domain("date", "<=", scope.date_to)
             & Domain("company_id", "in", list(scope.company_ids))
         )
         if not scope.unposted:
-            limit &= Domain("state" if model_name == "account.move" else "parent_state", "=", "posted")
-        return domain & limit
+            limit &= Domain("state" if name == "account.move" else "parent_state", "=", "posted")
+        return limit
 
 
 class IrActionsReport(models.Model):

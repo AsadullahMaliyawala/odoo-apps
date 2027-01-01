@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_auditor_access_list" model="ir.ui.view">
+        <field name="model">auditor.access</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state != 'active'">
+                <field name="user_id" widget="many2one_avatar_user"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="company_ids" widget="many2many_tags" groups="base.group_multi_company"/>
+                <field name="valid_until"/>
+                <field name="login_date" optional="show"/>
+                <field name="state" widget="badge" decoration-success="state == 'active'"
+                       decoration-warning="state == 'expired'" decoration-danger="state == 'revoked'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_auditor_access_form" model="ir.ui.view">
+        <field name="model">auditor.access</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_revoke" string="Revoke Access Now" type="object" class="btn-danger"
+                            invisible="not id or not active" groups="base.group_erp_manager"/>
+                    <button name="action_restore" string="Restore Access" type="object"
+                            invisible="not id or active" groups="base.group_erp_manager"/>
+                    <field name="state" widget="statusbar" statusbar_visible="active"/>
+                </header>
+                <div class="alert alert-info mb-0" role="alert" groups="base.group_erp_manager">
+                    Use a separate login for the auditor. It can only open the Audit app: read-only,
+                    for this period, until the end date. All other apps are closed for this login.
+                </div>
+                <sheet>
+                    <field name="active" invisible="1"/>
+                    <group>
+                        <group string="Auditor">
+                            <field name="user_id" readonly="id"/>
+                            <field name="valid_until"/>
+                            <field name="login_date" invisible="not login_date"/>
+                            <field name="company_ids" widget="many2many_tags"
+                                   options="{'no_create': True}" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="What they can see">
+                            <field name="date_from" string="Period" widget="daterange" options="{'end_date_field': 'date_to'}"/>
+                            <field name="date_to" invisible="1"/>
+                            <field name="show_opening"/>
+                            <field name="include_unposted"/>
+                        </group>
+                    </group>
+                    <field name="note" placeholder="Internal note, not visible to the auditor"/>
+                </sheet>
+                <chatter groups="base.group_erp_manager"/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_auditor_access_search" model="ir.ui.view">
+        <field name="model">auditor.access</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="user_id"/>
+                <filter name="revoked" string="Revoked" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_auditor_access" model="ir.actions.act_window">
+        <field name="name">Auditor Access</field>
+        <field name="res_model">auditor.access</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'active_test': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Give your auditor access to one period</p>
+            <p>Pick the auditor's login, the period and an end date.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_auditor_access_settings" name="Auditor Access" parent="base.menu_users"
+              action="action_auditor_access" groups="base.group_erp_manager" sequence="20"/>
+    <menuitem id="menu_auditor_access_account" name="Auditor Access" parent="account.menu_finance_configuration"
+              action="action_auditor_access" groups="base.group_erp_manager" sequence="90"/>
+</odoo>

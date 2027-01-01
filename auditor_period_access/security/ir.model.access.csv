@@ -1,0 +1,9 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_manager,auditor.access manager,model_auditor_access,base.group_erp_manager,1,1,1,1
+access_auditor,auditor.access auditor,model_auditor_access,group_auditor,1,0,0,0
+access_balance,auditor.balance auditor,model_auditor_balance,group_auditor,1,0,0,0
+access_move,account.move auditor,account.model_account_move,group_auditor,1,0,0,0
+access_line,account.move.line auditor,account.model_account_move_line,group_auditor,1,0,0,0
+access_account,account.account auditor,account.model_account_account,group_auditor,1,0,0,0
+access_journal,account.journal auditor,account.model_account_journal,group_auditor,1,0,0,0
+access_tax,account.tax auditor,account.model_account_tax,group_auditor,1,0,0,0

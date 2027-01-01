@@ -1,0 +1,250 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Journal entries -->
+    <record id="view_auditor_move_list" model="ir.ui.view">
+        <field name="model">account.move</field>
+        <field name="priority">900</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="date"/>
+                <field name="name"/>
+                <field name="partner_id" domain="[]"/>
+                <field name="ref" optional="show"/>
+                <field name="journal_id" domain="[]"/>
+                <field name="move_type" optional="hide"/>
+                <field name="amount_total_signed" string="Total" sum="Total"/>
+                <field name="state" widget="badge" decoration-success="state == 'posted'" decoration-info="state == 'draft'"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="company_currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_auditor_move_form" model="ir.ui.view">
+        <field name="model">account.move</field>
+        <field name="priority">900</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" delete="0">
+                <header><field name="state" widget="statusbar" statusbar_visible="posted"/></header>
+                <sheet>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="company_currency_id" invisible="1"/>
+                    <field name="move_type" invisible="1"/>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="partner_id" domain="[]" options="{'no_open': True}"/>
+                            <field name="ref"/>
+                            <field name="invoice_origin" invisible="not invoice_origin"/>
+                            <field name="journal_id" domain="[]" options="{'no_open': True}"/>
+                        </group>
+                        <group>
+                            <field name="date"/>
+                            <field name="invoice_date" invisible="not invoice_date"/>
+                            <field name="invoice_date_due" invisible="move_type == 'entry'"/>
+                            <field name="amount_untaxed" invisible="move_type == 'entry'"/>
+                            <field name="amount_tax" invisible="move_type == 'entry'"/>
+                            <field name="amount_total"/>
+                            <field name="invoice_pdf_report_file" string="Invoice PDF" filename="name"
+                                   invisible="not invoice_pdf_report_file"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Journal Items" name="items">
+                            <field name="line_ids" readonly="1">
+                                <list>
+                                    <field name="account_id" domain="[]" options="{'no_open': True}"/>
+                                    <field name="partner_id" domain="[]" optional="hide"/>
+                                    <field name="name"/>
+                                    <field name="tax_ids" domain="[]" widget="many2many_tags" optional="show"/>
+                                    <field name="debit" sum="Debit"/>
+                                    <field name="credit" sum="Credit"/>
+                                    <field name="company_currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Documents" name="documents">
+                            <field name="attachment_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="mimetype" optional="hide"/>
+                                    <field name="create_date"/>
+                                    <field name="datas" string="File" filename="name"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Created" name="created">
+                            <group>
+                                <field name="create_uid" options="{'no_open': True}"/>
+                                <field name="create_date"/>
+                                <field name="inalterable_hash" invisible="not inalterable_hash"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_auditor_move_search" model="ir.ui.view">
+        <field name="model">account.move</field>
+        <field name="priority">900</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Entry" filter_domain="['|', ('name', 'ilike', self), ('ref', 'ilike', self)]"/>
+                <field name="partner_id"/>
+                <field name="journal_id"/>
+                <filter name="sales" string="Customer Invoices" domain="[('move_type', 'in', ('out_invoice', 'out_refund', 'out_receipt'))]"/>
+                <filter name="purchases" string="Vendor Bills" domain="[('move_type', 'in', ('in_invoice', 'in_refund', 'in_receipt'))]"/>
+                <filter name="entries" string="Other Entries" domain="[('move_type', '=', 'entry')]"/>
+                <separator/>
+                <filter name="date" date="date"/>
+                <group>
+                    <filter name="group_journal" string="Journal" context="{'group_by': 'journal_id'}"/>
+                    <filter name="group_partner" string="Partner" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_month" string="Month" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_auditor_entries" model="ir.actions.act_window">
+        <field name="name">Journal Entries</field>
+        <field name="res_model">account.move</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_auditor_move_search"/>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_auditor_move_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_auditor_move_form')})]"/>
+        <field name="help" type="html"><p>No entries. Your access may have ended.</p></field>
+    </record>
+
+    <!-- Journal items -->
+    <record id="view_auditor_line_list" model="ir.ui.view">
+        <field name="model">account.move.line</field>
+        <field name="priority">900</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="date"/>
+                <field name="move_id" domain="[]"/>
+                <field name="account_id" domain="[]" options="{'no_open': True}"/>
+                <field name="partner_id" domain="[]" optional="show"/>
+                <field name="name"/>
+                <field name="ref" optional="hide"/>
+                <field name="debit" sum="Debit"/>
+                <field name="credit" sum="Credit"/>
+                <field name="balance" sum="Balance" optional="hide"/>
+                <field name="company_currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_auditor_line_form" model="ir.ui.view">
+        <field name="model">account.move.line</field>
+        <field name="priority">900</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" delete="0">
+                <sheet>
+                    <field name="company_currency_id" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <group>
+                        <group>
+                            <field name="move_id" domain="[]"/>
+                            <field name="account_id" domain="[]" options="{'no_open': True}"/>
+                            <field name="partner_id" domain="[]" options="{'no_open': True}"/>
+                            <field name="name"/>
+                            <field name="tax_ids" domain="[]" widget="many2many_tags"/>
+                        </group>
+                        <group>
+                            <field name="date"/>
+                            <field name="debit"/>
+                            <field name="credit"/>
+                            <field name="amount_currency"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_auditor_line_pivot" model="ir.ui.view">
+        <field name="model">account.move.line</field>
+        <field name="priority">900</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="account_id" type="row"/>
+                <field name="date" interval="month" type="col"/>
+                <field name="balance" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="view_auditor_line_search" model="ir.ui.view">
+        <field name="model">account.move.line</field>
+        <field name="priority">900</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Item" filter_domain="['|', '|', ('name', 'ilike', self), ('ref', 'ilike', self), ('move_id', 'ilike', self)]"/>
+                <field name="account_id"/>
+                <field name="partner_id"/>
+                <field name="journal_id"/>
+                <filter name="date" date="date"/>
+                <group>
+                    <filter name="group_account" string="Account" context="{'group_by': 'account_id'}"/>
+                    <filter name="group_journal" string="Journal" context="{'group_by': 'journal_id'}"/>
+                    <filter name="group_partner" string="Partner" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_month" string="Month" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_auditor_items" model="ir.actions.act_window">
+        <field name="name">Journal Items</field>
+        <field name="res_model">account.move.line</field>
+        <field name="view_mode">list,pivot,form</field>
+        <field name="domain">[('account_id', '!=', False)]</field>
+        <field name="search_view_id" ref="view_auditor_line_search"/>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_auditor_line_list')}),
+            (0, 0, {'view_mode': 'pivot', 'view_id': ref('view_auditor_line_pivot')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_auditor_line_form')})]"/>
+        <field name="help" type="html"><p>No items. Your access may have ended.</p></field>
+    </record>
+
+    <!-- Balances -->
+    <record id="view_auditor_balance_list" model="ir.ui.view">
+        <field name="model">auditor.balance</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" limit="500" action="action_view_items" type="object">
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="opening" sum="Opening"/>
+                <field name="debit" sum="Debit"/>
+                <field name="credit" sum="Credit"/>
+                <field name="closing" sum="Closing"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_auditor_balance" model="ir.actions.act_window">
+        <field name="name">Account Balances</field>
+        <field name="res_model">auditor.balance</field>
+        <field name="view_mode">list</field>
+    </record>
+    <record id="action_auditor_balance_open" model="ir.actions.server">
+        <field name="name">Account Balances</field>
+        <field name="model_id" ref="model_auditor_balance"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_open()</field>
+        <field name="group_ids" eval="[(4, ref('group_auditor'))]"/>
+    </record>
+    <record id="action_auditor_my_access" model="ir.actions.act_window">
+        <field name="name">My Access</field>
+        <field name="res_model">auditor.access</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'create': False, 'edit': False, 'delete': False, 'active_test': False}</field>
+    </record>
+
+    <menuitem id="menu_auditor_root" name="Audit" groups="group_auditor" sequence="1"
+              web_icon="auditor_period_access,static/description/icon.png">
+        <menuitem id="menu_auditor_entries" name="Journal Entries" action="action_auditor_entries" sequence="10"/>
+        <menuitem id="menu_auditor_items" name="Journal Items" action="action_auditor_items" sequence="20"/>
+        <menuitem id="menu_auditor_balance" name="Account Balances" action="action_auditor_balance_open" sequence="30"/>
+        <menuitem id="menu_auditor_my" name="My Access" action="action_auditor_my_access" sequence="40"/>
+    </menuitem>
+</odoo>

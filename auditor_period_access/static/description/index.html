@@ -1,0 +1,48 @@
+<section class="container py-4">
+    <h1 class="text-center">Auditor Period Access</h1>
+    <p class="lead text-center">Give your auditor read-only access to one accounting period, and close everything else.</p>
+    <img src="banner.png" class="img-fluid mx-auto d-block my-4" alt="Auditor Period Access"/>
+</section>
+
+<section class="container py-4">
+    <h2>Why a date rule is not enough</h2>
+    <p>Odoo combines the record rules of a user's groups with OR. A date limit on one group stops working as soon as the user gets a second accounting group. Customer balances, journal totals and payment status also show what happened after the period.</p>
+    <p>This app adds the limit on top of all groups and refuses everything that is not on a short list.</p>
+</section>
+
+<section class="container py-4">
+    <h2>Set it up in one form</h2>
+    <p>Choose the auditor's login, the period and the day access ends. Access stops on its own after that day, or at once with one button. Changes are logged.</p>
+    <img src="admin.png" class="img-fluid border my-3" alt="Form with auditor, period and end date"/>
+</section>
+
+<section class="container py-4">
+    <h2>The auditor gets one simple app</h2>
+    <p>Journal entries with their documents, journal items with filters and pivot, and export to Excel. All other apps are closed for this login.</p>
+    <img src="entries.png" class="img-fluid border my-3" alt="Journal entries of the audited year"/>
+    <h3 class="mt-4">Account balances for the period</h3>
+    <p>Opening, debit, credit and closing per account. Click an account to see its items. You can hide the opening balances.</p>
+    <img src="balances.png" class="img-fluid border my-3" alt="Account balances with opening and closing"/>
+</section>
+
+<section class="container py-4">
+    <h2>What the auditor cannot see</h2>
+    <ul>
+        <li>Entries, items and attachments outside the period or in other companies</li>
+        <li>Draft and cancelled entries, unless you allow them</li>
+        <li>Payment status and amount due, because they can change after the period</li>
+        <li>Customer and vendor balances, journal dashboard totals and notes on entries</li>
+        <li>Sales, purchases, stock, employees and every other app</li>
+    </ul>
+</section>
+
+<section class="container py-4">
+    <h2>Good to know</h2>
+    <ul>
+        <li>Use a separate login for the auditor. Administrators cannot be selected.</li>
+        <li>Saved invoice PDFs and attachments can be opened. New invoice PDFs cannot be printed by the auditor, because they would show later payments.</li>
+        <li>Built and tested on Odoo 19 Community. Enterprise accounting reports are closed for the auditor; use Account Balances instead. The app has not been tested on Enterprise yet.</li>
+        <li>If you delete an access, the login stays locked. If you uninstall the app, the auditor logins are archived.</li>
+        <li>No data leaves your Odoo.</li>
+    </ul>
+</section>

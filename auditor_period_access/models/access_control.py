@@ -52,14 +52,23 @@ class IrRule(models.Model):
         domain = super()._compute_domain(model_name, mode)
         Access = self.env["auditor.access"]
         if model_name not in (
-            "account.move", "account.move.line", "mail.message", "mail.activity",
+            "account.move", "account.move.line", "mail.message", "mail.activity", "ir.attachment",
         ) or not Access._is_auditor():
             return domain
-        if model_name.startswith("mail."):
-            # Notes on entries tell what happened after the period
-            field = "model" if model_name == "mail.message" else "res_model"
-            limit = Domain(field, "=", False) | ~Domain(field, "=like", "account.%")
-            return domain & limit
+        # Notes and activities on entries tell what happened after the period,
+        # and those on contacts are internal. Only the chat stays open.
+        if model_name == "mail.message":
+            return domain & Domain("model", "in", [False, "discuss.channel"])
+        if model_name == "mail.activity":
+            return domain & Domain("res_model", "=", False)
+        if model_name == "ir.attachment":
+            # Documents of entries (checked against the period by Odoo itself),
+            # chat files, and technical files such as images and assets
+            return domain & (
+                Domain("res_model", "in", [False, "account.move", "discuss.channel", "mail.compose.message"])
+                | Domain("res_model", "=like", "ir.%")
+                | Domain("res_field", "!=", False)
+            )
         scope = Access._get_valid_scope()
         if not scope:
             return Domain.FALSE

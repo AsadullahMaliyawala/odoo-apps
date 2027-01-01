@@ -29,7 +29,8 @@ class TestAuditorHttp(AuditorCommon, HttpCase):
             messages = self.url_open(
                 "/mail/thread/messages", headers={"Content-Type": "application/json"},
                 data=json.dumps({"params": {"thread_model": "account.move", "thread_id": self.inv_last.id}})).json()
-        self.assertFalse(messages.get("result", {}).get("messages"))
+        found = self.env["mail.message"].browse(messages.get("result", {}).get("messages") or [])
+        self.assertFalse(set(found.mapped("model")) - {False, "discuss.channel"})
 
     def test_menus(self):
         self.authenticate("auditor_test", "auditor_test")

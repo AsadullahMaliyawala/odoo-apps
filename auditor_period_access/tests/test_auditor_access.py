@@ -154,6 +154,21 @@ class TestAuditorAccess(AuditorCommon):
         self.assertFalse(self.env["mail.message"].with_user(self.auditor).search([("id", "=", message.id)]))
         self.assertDenied(lambda: message.with_user(self.auditor).read(["body"]))
 
+    def test_contact_notes_and_documents_are_hidden(self):
+        partner = self.partner_x
+        for record in (partner, self.access):
+            note = record.message_post(body="Internal remark")
+            self.assertDenied(lambda: note.with_user(self.auditor).read(["body"]))
+        contract = self.env["ir.attachment"].create(
+            {"name": "contract.pdf", "raw": b"x", "res_model": "res.partner", "res_id": partner.id})
+        self.env.invalidate_all()
+        Att = self.env["ir.attachment"].with_user(self.auditor)
+        self.assertFalse(Att.search([("id", "=", contract.id)]))
+        self.assertDenied(lambda: Att.browse(contract.id).read(["raw"]))
+        # Images of contacts still load
+        partner.image_1920 = b"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+        self.assertTrue(partner.with_user(self.auditor).read(["image_128"])[0]["image_128"])
+
     def test_reports_and_writes(self):
         report = self.env["ir.actions.report"].with_user(self.auditor)
         self.assertDenied(lambda: report._render("account.account_invoices", self.inv_last.ids))

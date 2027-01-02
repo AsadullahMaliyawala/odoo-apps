@@ -1,0 +1,67 @@
+<section class="container py-4">
+    <h1 class="text-center">Quote Changed After Sent</h1>
+    <p class="lead text-center">You send a quotation. Later somebody changes a price or a quantity. Odoo now tells you that the customer still has the old version, and shows what is different.</p>
+    <div class="row text-center mt-4">
+        <div class="col-md-4"><h5>See it at once</h5><p>A yellow box on the quotation, and a badge in the list.</p></div>
+        <div class="col-md-4"><h5>Old and new side by side</h5><p>Price, quantity, discount, products, texts, taxes and dates.</p></div>
+        <div class="col-md-4"><h5>Solve it in one click</h5><p>Send the new version, or note that the customer knows.</p></div>
+    </div>
+    <img src="demo.gif" class="img-fluid mx-auto d-block my-4" alt="Short demo: a quotation is changed after sending, Odoo shows the differences, the quotation is sent again"/>
+    <p class="text-center"><b>Free. Nothing to set up. Works for quotations and for confirmed sales orders.</b></p>
+</section>
+
+<section class="container py-4">
+    <h2>1. The quotation was changed after sending</h2>
+    <p>Odoo remembers what was in the quotation when you sent it. If the content is different now, you see every change: what the customer has, and what is in Odoo.</p>
+    <img src="changed.png" class="img-fluid border my-3" alt="Quotation with a table of the changes after sending: price, quantity and a new product"/>
+    <p class="text-muted">A higher price, two more desks and a new line. The customer knows none of it.</p>
+</section>
+
+<section class="container py-4">
+    <h2>2. Find all changed quotations</h2>
+    <p>The list shows a badge for each quotation: "As Sent" or "Changed After Sent". Quotations that were never sent have no badge.</p>
+    <img src="list.png" class="img-fluid border my-3" alt="List of quotations with the badge Changed After Sent"/>
+    <p>Use the filter "Changed After Sent" before you call your customers.</p>
+    <img src="filter.png" class="img-fluid border my-3" alt="Quotations filtered by Changed After Sent"/>
+</section>
+
+<section class="container py-4">
+    <h2>3. Send it again</h2>
+    <p>"Send Again" opens the normal Odoo email with the new PDF. You read it and send it.</p>
+    <img src="send.png" class="img-fluid border my-3" alt="Email to the customer with the new version of the quotation"/>
+    <p>After sending, the yellow box is gone. This is the new version to compare with.</p>
+    <img src="same.png" class="img-fluid border my-3" alt="Quotation after sending again, without a warning"/>
+</section>
+
+<section class="container py-4">
+    <h2>Told the customer on the phone?</h2>
+    <p>Click "Customer Knows". The warning goes away, and the list of changes is saved in the history of the quotation, with your name and the time.</p>
+    <img src="known.png" class="img-fluid border my-3" alt="Note in the history with the changes the customer knows about"/>
+</section>
+
+<section class="container py-4">
+    <h2>Dates, payment terms and removed lines too</h2>
+    <p>Expiration date, delivery date, payment terms, discounts, taxes, and lines that were added or removed.</p>
+    <img src="dates.png" class="img-fluid border my-3" alt="Changes of expiration date, delivery date, payment terms, discount and a removed line"/>
+</section>
+
+<section class="container py-4">
+    <h2>Also for confirmed orders</h2>
+    <p>An order that is confirmed with other quantities than the customer saw stays marked, until you send it or note that the customer knows.</p>
+    <img src="order.png" class="img-fluid border my-3" alt="Confirmed sales order with a quantity that is different from the quotation the customer has"/>
+</section>
+
+<section class="container py-4">
+    <h2>Good to know</h2>
+    <ul>
+        <li>These moments count as "the customer has it": the Send button on the quotation, Mark as Sent, the order confirmation email of Odoo, and the online signature.</li>
+        <li>If a customer changes optional products on the online quotation, this is not a warning. The customer did it.</li>
+        <li>The link to the online quotation always shows the present version. This app compares with the version that was sent.</li>
+        <li>Quotations you sent before you installed the app are compared after you send them the next time.</li>
+        <li>Emails to many quotations at once (from the Action menu of the list) are not counted as sent. Odoo does not count them either.</li>
+        <li>Down payments and re-invoiced costs are added by Odoo and are not shown as changes.</li>
+        <li>Customers in the portal do not see the warning.</li>
+        <li>No data leaves your Odoo. No extra Python packages.</li>
+        <li>Built and tested on Odoo 19 Community, alone and with Inventory. Not tested on Enterprise. The screenshots show sample data.</li>
+    </ul>
+</section>
